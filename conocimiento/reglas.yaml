@@ -1,3 +1,38 @@
+acciones:
+  # Acciones correctivas - Vaillant ecoTEC intro
+  falta_agua_instalacion_comprobar_y_llenar: "Comprobar la presión en el manómetro y llenar la instalación mediante la llave de llenado hasta alcanzar entre 1,0 y 1,5 bar en frío."
+  accion_abrir_llave_gas: "Abrir la llave de paso del gas de la caldera y de la vivienda."
+  accion_llamar_profesional: "Contactar con el Servicio Técnico Oficial o un instalador/mantenedor cualificado para la revisión de la caldera."
+  accion_revisar_fusible: "Comprobar el interruptor magnetotérmico del cuadro eléctrico y el fusible de la caldera."
+  accion_abrir_llave_agua_fria: "Abrir la llave de paso de entrada de agua fría sanitaria."
+  accion_eliminar_averia: "Identificar la causa del código de avería indicado en el manual y solucionar el fallo antes de reiniciar la caldera."
+  accion_ajustar_temperaturas_y_modos: "Ajustar los mandos de temperatura de ACS y calefacción a los valores deseados y verificar que el modo invierno esté activo."
+  accion_purgar_instalacion_profesional: "Purgar los radiadores para eliminar las bolsas de aire; si el ruido o fallo persiste, contactar con un técnico cualificado."
+  accion_ajustar_regulador_externo: "Revisar el ajuste del termostato de ambiente o cronotermostato externo (subir la consigna de temperatura deseada)."
+  accion_rellenar_presion_1_0_a_1_4_bar: "Rellenar la instalación con la caldera en frío hasta situar la aguja de presión entre 1,0 y 1,4 bar."
+  accion_inspeccion_anual_mantenimiento_profesional: "Solicitar la revisión técnica anual obligatoria a un servicio técnico autorizado."
+
+  # Acciones correctivas - Fondital Tenerife Condensing
+  accion_comprobar_gas_y_pulsar_reset: "Comprobar que la llave de gas esté abierta y mantener pulsado el botón RESET durante unos segundos."
+  accion_llamar_asistencia_tecnica: "Contactar de inmediato con el Servicio de Asistencia Técnica (SAT) Oficial."
+  accion_llamar_servicio_tecnico: "Desconectar la caldera y avisar al Servicio Técnico Oficial."
+  accion_llenar_grifo_1_0_a_1_3_bar_en_frio: "Abrir el grifo de llenado de la caldera estando en frío hasta alcanzar una presión entre 1,0 y 1,3 bar."
+  accion_llamar_personal_cualificado: "Intervención requerida: avisar a personal técnico cualificado para sustitución o reparación del componente."
+  accion_llamar_personal_cualificado_y_comprobar_congelacion: "Revisar posibles congelaciones en tuberías o sondas y avisar a personal técnico cualificado."
+  accion_llamar_asistencia_sigue_con_panel: "Avisar a la asistencia técnica; entretanto, se puede seguir operando la caldera directamente desde su panel frontal."
+  accion_revisar_instalacion_electrica: "Verificar la tensión de la red de alimentación (230V) y la correcta conexión del cable de tierra."
+  accion_desconectar_y_reconectar_alimentacion: "Desconectar la alimentación eléctrica de la caldera durante 10 segundos y volver a conectar para resetear el contador de desbloqueos."
+  accion_seguir_indicado_para_E01: "Proceder según las indicaciones descritas para el código E01 (comprobar gas y resetear; si persiste, avisar al servicio técnico)."
+  accion_exclusiva_servicio_tecnico: "Avería electrónica interna o válvula de gas: requiere atención exclusiva del Servicio de Asistencia Técnica Oficial."
+
+  # Acciones / Recomendaciones de Eficiencia Energética IDAE
+  recomendacion_temperatura_19_a_21_grados: "Recomendación IDAE: Mantener la temperatura de consigna entre 19 °C y 21 °C durante las horas de ocupación diurna (20 °C es el valor óptimo)."
+  recomendacion_temperatura_15_a_17_grados_o_apagar: "Recomendación IDAE: Ajustar el termostato entre 15 °C y 17 °C en los dormitorios durante la noche, o apagar la calefacción si la vivienda es estanca."
+  recomendacion_bajar_termostato_a_15_grados: "Recomendación IDAE: Si se va a ausentar de la vivienda durante unas horas, reduzca la temperatura de consigna a 15 °C."
+  recomendacion_purgar_radiadores: "Recomendación IDAE: Purgar el aire acumulado en los radiadores al principio de la temporada de calefacción para garantizar la transmisión térmica."
+  recomendacion_termostato_programable: "Recomendación IDAE: Instalar un cronotermostato programable para adaptar la calefacción a los horarios reales de ocupación."
+  recomendacion_cambiar_por_valvula_termostatica: "Recomendación IDAE: Sustituir las válvulas manuales defectuosas por válvulas termostáticas para regular independientemente la temperatura de cada radiador."
+
 preguntas:
   sin_acs_ni_calefaccion: "¿No sale agua caliente y los radiadores están fríos?"
   solo_falla_calefaccion: "¿Sale agua caliente, pero la calefacción no arranca?"

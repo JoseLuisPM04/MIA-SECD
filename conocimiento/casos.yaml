@@ -1,0 +1,309 @@
+casos:
+  - id: C01
+    descripcion: "Vaillant muestra F.22 (presión demasiado baja)"
+    respuestas:
+      codigo_F22: si
+    espera: [falta_agua_instalacion_comprobar_y_llenar]
+    no_espera: [accion_llamar_profesional]
+
+  - id: C02
+    descripcion: "F.28 con la llave del gas cerrada, primera vez"
+    respuestas:
+      codigo_F28: si
+      llave_gas_cerrada: si
+      error_repetido: no
+    espera: [accion_abrir_llave_gas]
+    no_espera: [accion_llamar_profesional]
+
+  - id: C03
+    descripcion: "F.28 con la llave del gas abierta y el error se repite"
+    respuestas:
+      codigo_F28: si
+      llave_gas_cerrada: no
+      error_repetido: si
+    espera: [accion_llamar_profesional]
+    no_espera: [accion_abrir_llave_gas]
+
+  - id: C04
+    descripcion: "Ni agua caliente ni calefacción y la llave del gas está cerrada"
+    respuestas:
+      sin_acs_ni_calefaccion: si
+      llave_gas_cerrada: si
+    espera: [accion_abrir_llave_gas]
+    no_espera: [accion_revisar_fusible, accion_abrir_llave_agua_fria, accion_eliminar_averia]
+
+  - id: C05
+    descripcion: "Ni agua caliente ni calefacción por un corte de luz"
+    respuestas:
+      sin_acs_ni_calefaccion: si
+      sin_luz: si
+    espera: [accion_revisar_fusible]
+    no_espera: [accion_abrir_llave_gas]
+
+  - id: C06
+    descripcion: "Ni agua caliente ni calefacción con la llave de agua fría cerrada"
+    respuestas:
+      sin_acs_ni_calefaccion: si
+      llave_agua_fria_cerrada: si
+    espera: [accion_abrir_llave_agua_fria]
+    no_espera: [accion_abrir_llave_gas]
+
+  - id: C07
+    descripcion: "Ni agua caliente ni calefacción y la caldera está en avería"
+    respuestas:
+      sin_acs_ni_calefaccion: si
+      caldera_en_averia: si
+    espera: [accion_eliminar_averia]
+
+  - id: C08
+    descripcion: "Ni agua caliente ni calefacción por temperaturas bajas o modos apagados"
+    respuestas:
+      sin_acs_ni_calefaccion: si
+      temperaturas_bajas: si
+    espera: [accion_ajustar_temperaturas_y_modos]
+
+  - id: C09
+    descripcion: "Ni agua caliente ni calefacción por aire en la instalación"
+    respuestas:
+      sin_acs_ni_calefaccion: si
+      aire_instalacion: si
+    espera: [accion_purgar_instalacion_profesional]
+
+  - id: C10
+    descripcion: "Ni agua caliente ni calefacción, pero se descartan todas las causas"
+    respuestas:
+      sin_acs_ni_calefaccion: si
+      llave_gas_cerrada: no
+      sin_luz: no
+      llave_agua_fria_cerrada: no
+      caldera_en_averia: no
+      temperaturas_bajas: no
+      aire_instalacion: no
+    espera: []
+    no_espera: [accion_abrir_llave_gas, accion_revisar_fusible, accion_abrir_llave_agua_fria,
+                accion_eliminar_averia, accion_ajustar_temperaturas_y_modos,
+                accion_purgar_instalacion_profesional]
+
+  - id: C11
+    descripcion: "Sale agua caliente pero la calefacción no arranca: regulador mal ajustado"
+    respuestas:
+      solo_falla_calefaccion: si
+      regulador_mal_ajustado: si
+    espera: [accion_ajustar_regulador_externo]
+    no_espera: [accion_abrir_llave_gas]
+
+  - id: C12
+    descripcion: "Solo falla la calefacción y la llave del gas está cerrada (V3 no aplica sin el síntoma completo)"
+    respuestas:
+      solo_falla_calefaccion: si
+      llave_gas_cerrada: si
+      regulador_mal_ajustado: no
+    espera: []
+    no_espera: [accion_abrir_llave_gas, accion_ajustar_regulador_externo]
+
+  - id: C13
+    descripcion: "El manómetro marca menos de 0,5 bar (también implica menos de 1,0)"
+    respuestas:
+      presion_menor_0_5: si
+    espera: [accion_rellenar_presion_1_0_a_1_4_bar, presion_menor_1_0]
+
+  - id: C14
+    descripcion: "Presión entre 0,5 y 1,0 bar: no llega al umbral de V10"
+    respuestas:
+      presion_menor_0_5: no
+      presion_menor_1_0: si
+    espera: []
+    no_espera: [accion_rellenar_presion_1_0_a_1_4_bar]
+
+  - id: C15
+    descripcion: "Hace más de un año de la última revisión"
+    respuestas:
+      revision_hace_mas_12_meses: si
+    espera: [accion_inspeccion_anual_mantenimiento_profesional]
+
+  - id: C16
+    descripcion: "E01 por primera vez"
+    respuestas:
+      codigo_E01: si
+      error_repetido: no
+    espera: [accion_comprobar_gas_y_pulsar_reset]
+    no_espera: [accion_llamar_asistencia_tecnica]
+
+  - id: C17
+    descripcion: "E01 vuelve a aparecer después de rearmar"
+    respuestas:
+      codigo_E01: si
+      error_repetido: si
+    espera: [accion_llamar_asistencia_tecnica]
+
+  - id: C18
+    descripcion: "E02: sobretemperatura del agua de ida"
+    respuestas:
+      codigo_E02: si
+    espera: [accion_llamar_servicio_tecnico]
+
+  - id: C19
+    descripcion: "E03: falta de tiro"
+    respuestas:
+      codigo_E03: si
+    espera: [accion_llamar_asistencia_tecnica]
+
+  - id: C20
+    descripcion: "E04 por primera vez: llenar en frío"
+    respuestas:
+      codigo_E04: si
+      error_repetido: no
+    espera: [accion_llenar_grifo_1_0_a_1_3_bar_en_frio]
+    no_espera: [accion_llamar_asistencia_tecnica]
+
+  - id: C21
+    descripcion: "E04 se repite después de llenar"
+    respuestas:
+      codigo_E04: si
+      error_repetido: si
+    espera: [accion_llamar_asistencia_tecnica]
+
+  - id: C22
+    descripcion: "E05: fallo de la sonda de ida"
+    respuestas:
+      codigo_E05: si
+    espera: [accion_llamar_personal_cualificado]
+
+  - id: C23
+    descripcion: "E06: fallo de la sonda sanitaria"
+    respuestas:
+      codigo_E06: si
+    espera: [accion_llamar_personal_cualificado]
+
+  - id: C24
+    descripcion: "E13: fallo del ventilador"
+    respuestas:
+      codigo_E13: si
+    espera: [accion_llamar_personal_cualificado]
+
+  - id: C25
+    descripcion: "E15: fallo de la sonda de retorno"
+    respuestas:
+      codigo_E15: si
+    espera: [accion_llamar_personal_cualificado]
+
+  - id: C26
+    descripcion: "E23: avería de la sonda exterior"
+    respuestas:
+      codigo_E23: si
+    espera: [accion_llamar_asistencia_tecnica]
+
+  - id: C27
+    descripcion: "E25: riesgo de congelación"
+    respuestas:
+      codigo_E25: si
+    espera: [accion_llamar_personal_cualificado_y_comprobar_congelacion]
+    no_espera: [accion_llamar_personal_cualificado]
+
+  - id: C28
+    descripcion: "E31: sin conexión con el mando remoto"
+    respuestas:
+      codigo_E31: si
+    espera: [accion_llamar_asistencia_sigue_con_panel]
+
+  - id: C29
+    descripcion: "E77: tensión de alimentación incorrecta"
+    respuestas:
+      codigo_E77: si
+    espera: [accion_revisar_instalacion_electrica]
+
+  - id: C30
+    descripcion: "E85: ida o retorno por encima de 105 °C"
+    respuestas:
+      codigo_E85: si
+    espera: [accion_llamar_personal_cualificado]
+
+  - id: C31
+    descripcion: "E99: máximo de desbloqueos remotos"
+    respuestas:
+      codigo_E99: si
+    espera: [accion_desconectar_y_reconectar_alimentacion]
+
+  - id: C32
+    descripcion: "E160: máximo de intentos de encendido"
+    respuestas:
+      codigo_E160: si
+    espera: [accion_seguir_indicado_para_E01]
+
+  - id: C33
+    descripcion: "E186: salida de humos obstruida"
+    respuestas:
+      codigo_E186: si
+    espera: [accion_llamar_personal_cualificado]
+
+  - id: C34
+    descripcion: "Código de placa o válvula de gas (E22, E26, E60–E62, E91–E93)"
+    respuestas:
+      codigo_placa_o_valvula_gas: si
+    espera: [accion_exclusiva_servicio_tecnico]
+    no_espera: [accion_comprobar_gas_y_pulsar_reset]
+
+  - id: C35
+    descripcion: "Vivienda ocupada durante el día"
+    respuestas:
+      vivienda_ocupada_dia: si
+    espera: [recomendacion_temperatura_19_a_21_grados]
+
+  - id: C36
+    descripcion: "Ajuste de los dormitorios por la noche"
+    respuestas:
+      dormitorios_noche: si
+    espera: [recomendacion_temperatura_15_a_17_grados_o_apagar]
+
+  - id: C37
+    descripcion: "Se van de casa unas horas"
+    respuestas:
+      ausencia_varias_horas: si
+    espera: [recomendacion_bajar_termostato_a_15_grados]
+
+  - id: C38
+    descripcion: "Primer encendido de la temporada"
+    respuestas:
+      inicio_temporada: si
+    espera: [recomendacion_purgar_radiadores]
+
+  - id: C39
+    descripcion: "Vivienda vacía muchas horas al día"
+    respuestas:
+      vivienda_vacia_muchas_horas: si
+    espera: [recomendacion_termostato_programable]
+
+  - id: C40
+    descripcion: "Válvula de radiador que pierde agua"
+    respuestas:
+      valvula_radiador_falla_o_pierde: si
+    espera: [recomendacion_cambiar_por_valvula_termostatica]
+
+  - id: C41
+    descripcion: "Dos causas a la vez: llave del gas cerrada y corte de luz"
+    respuestas:
+      sin_acs_ni_calefaccion: si
+      llave_gas_cerrada: si
+      sin_luz: si
+    espera: [accion_abrir_llave_gas, accion_revisar_fusible]
+    no_espera: [accion_abrir_llave_agua_fria]
+
+  - id: C42
+    descripcion: "E04 y además el manómetro marca menos de 0,5 bar"
+    respuestas:
+      codigo_E04: si
+      presion_menor_0_5: si
+    espera: [accion_llenar_grifo_1_0_a_1_3_bar_en_frio, accion_rellenar_presion_1_0_a_1_4_bar]
+    no_espera: [accion_llamar_asistencia_tecnica]
+
+  - id: C43
+    descripcion: "Error repetido pero sin ningún código: no debe saltar nada"
+    respuestas:
+      error_repetido: si
+    espera: []
+    no_espera: [accion_llamar_asistencia_tecnica, accion_llamar_profesional]
+
+  - id: C44
+    descripcion: "Todo funciona: no debe salir ninguna acción"
+    respuestas: {}
+    espera: []

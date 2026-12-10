@@ -1,0 +1,246 @@
+preguntas:
+  sin_acs_ni_calefaccion: "¿No sale agua caliente y los radiadores están fríos?"
+  solo_falla_calefaccion: "¿Sale agua caliente, pero la calefacción no arranca?"
+  llave_gas_cerrada: "¿Está cerrada la llave del gas?"
+  llave_agua_fria_cerrada: "¿Está cerrada la llave del agua fría?"
+  sin_luz: "¿Hay un corte de luz en casa o ha saltado el fusible?"
+  caldera_en_averia: "¿La caldera muestra indicación de avería general?"
+  temperaturas_bajas: "¿Las temperaturas de la caldera están muy bajas o algún modo está apagado?"
+  aire_instalacion: "¿Hay ruidos de aire o bolsas de aire en la instalación?"
+  regulador_mal_ajustado: "¿Está el regulador/termostato externo mal ajustado?"
+  presion_menor_0_5: "¿El manómetro marca menos de 0,5 bar?"
+  presion_menor_1_0: "¿El manómetro marca menos de 1,0 bar con la caldera fría?"
+  presion_correcta: "¿El manómetro marca una presión correcta (entre 1,0 y 1,5 bar)?"
+  revision_hace_mas_12_meses: "¿Hace más de un año de la última revisión?"
+  inicio_temporada: "¿Es la primera vez que se enciende la calefacción este invierno?"
+  error_repetido: "¿El error ha vuelto a aparecer después de rearmar?"
+
+  # Recomendaciones IDAE (Hábitos y estado de la vivienda)
+  vivienda_ocupada_dia: "¿La vivienda está ocupada durante el día?"
+  dormitorios_noche: "¿Se trata del ajuste para dormitorios durante la noche?"
+  ausencia_varias_horas: "¿Se va a ausentar de la vivienda durante unas horas?"
+  vivienda_vacia_muchas_horas: "¿La vivienda permanece vacía muchas horas al día?"
+  valvula_radiador_falla_o_pierde: "¿Alguna válvula de radiador funciona mal o pierde agua?"
+
+  # Códigos de avería - Vaillant ecoTEC intro
+  codigo_F22: "¿La pantalla muestra el código F.22 (presión demasiado baja)?"
+  codigo_F28: "¿La pantalla muestra el código F.28 (fallo de encendido tras tres intentos)?"
+
+  # Códigos de avería - Fondital Tenerife Condensing
+  codigo_E01: "¿La pantalla muestra el código E01 (el quemador no enciende o se apaga)?"
+  codigo_E02: "¿La pantalla muestra el código E02 (sobretemperatura del agua de ida)?"
+  codigo_E03: "¿La pantalla muestra el código E03 (actuación del termostato de humos / falta de tiro)?"
+  codigo_E04: "¿La pantalla muestra el código E04 (presión insuficiente)?"
+  codigo_E05: "¿La pantalla muestra el código E05 (fallo de la sonda de ida)?"
+  codigo_E06: "¿La pantalla muestra el código E06 (fallo de la sonda sanitaria)?"
+  codigo_E13: "¿La pantalla muestra el código E13 (fallo del ventilador)?"
+  codigo_E15: "¿La pantalla muestra el código E15 (fallo de la sonda de retorno)?"
+  codigo_E23: "¿La pantalla muestra el código E23 (avería de la sonda exterior)?"
+  codigo_E25: "¿La pantalla muestra el código E25 (sondas por debajo de 1,5 °C con caldera apagada)?"
+  codigo_E31: "¿La pantalla muestra el código E31 (sin conexión con el mando remoto)?"
+  codigo_E77: "¿La pantalla muestra el código E77 (tensión de alimentación incorrecta)?"
+  codigo_E85: "¿La pantalla muestra el código E85 (ida o retorno por encima de 105 °C)?"
+  codigo_E99: "¿La pantalla muestra el código E99 (máximo de desbloqueos remotos alcanzado)?"
+  codigo_E160: "¿La pantalla muestra el código E160 (máximo de intentos de encendido superado)?"
+  codigo_E186: "¿La pantalla muestra el código E186 (salida de humos obstruida)?"
+  codigo_placa_o_valvula_gas: "¿La pantalla muestra un código de avería interna de placa/válvula (E22, E26, E60-E62, E91-E93)?"
+
+incompatibles:
+  - [sin_acs_ni_calefaccion, solo_falla_calefaccion]
+  - [presion_menor_0_5, presion_correcta]
+  - [llave_gas_cerrada, llave_gas_abierta]
+
+reglas:
+  # Deducciones lógicas de estado
+  - id: R_DEDUCIR_PRESION
+    descripcion: "La presión menor de 0,5 bar implica que es menor de 1,0 bar"
+    si: [presion_menor_0_5]
+    entonces: presion_menor_1_0
+
+  # Reglas Vaillant ecoTEC intro (V1 - V11)
+  - id: V1
+    descripcion: "Vaillant F.22 - Presión de la instalación demasiado baja"
+    si: [codigo_F22]
+    entonces: falta_agua_instalacion_comprobar_y_llenar
+
+  - id: V2_1
+    descripcion: "Vaillant F.28 - Fallo de encendido por llave de gas"
+    si: [codigo_F28, llave_gas_cerrada]
+    entonces: accion_abrir_llave_gas
+
+  - id: V2_2
+    descripcion: "Vaillant F.28 - Fallo de encendido repetido"
+    si: [codigo_F28, error_repetido]
+    entonces: accion_llamar_profesional
+
+  - id: V3
+    descripcion: "Vaillant V3 - Ni ACS ni calefacción por llave de gas cerrada"
+    si: [sin_acs_ni_calefaccion, llave_gas_cerrada]
+    entonces: accion_abrir_llave_gas
+
+  - id: V4
+    descripcion: "Vaillant V4 - Ni ACS ni calefacción por corte de luz"
+    si: [sin_acs_ni_calefaccion, sin_luz]
+    entonces: accion_revisar_fusible
+
+  - id: V5
+    descripcion: "Vaillant V5 - Ni ACS ni calefacción por llave de agua fría cerrada"
+    si: [sin_acs_ni_calefaccion, llave_agua_fria_cerrada]
+    entonces: accion_abrir_llave_agua_fria
+
+  - id: V6
+    descripcion: "Vaillant V6 - Ni ACS ni calefacción por avería en caldera"
+    si: [sin_acs_ni_calefaccion, caldera_en_averia]
+    entonces: accion_eliminar_averia
+
+  - id: V7
+    descripcion: "Vaillant V7 - Ni ACS ni calefacción por temperaturas bajas o modos desactivados"
+    si: [sin_acs_ni_calefaccion, temperaturas_bajas]
+    entonces: accion_ajustar_temperaturas_y_modos
+
+  - id: V8
+    descripcion: "Vaillant V8 - Ni ACS ni calefacción por aire en la instalación"
+    si: [sin_acs_ni_calefaccion, aire_instalacion]
+    entonces: accion_purgar_instalacion_profesional
+
+  - id: V9
+    descripcion: "Vaillant V9 - Falla calefacción pero ACS funciona por regulador externo"
+    si: [solo_falla_calefaccion, regulador_mal_ajustado]
+    entonces: accion_ajustar_regulador_externo
+
+  - id: V10
+    descripcion: "Vaillant V10 - Presión por debajo de 0,5 bar"
+    si: [presion_menor_0_5]
+    entonces: accion_rellenar_presion_1_0_a_1_4_bar
+
+  - id: V11
+    descripcion: "Vaillant V11 - Revisión anual (12 meses)"
+    si: [revision_hace_mas_12_meses]
+    entonces: accion_inspeccion_anual_mantenimiento_profesional
+
+  # Reglas Fondital Tenerife Condensing (T1 - T17)
+  - id: T1_1
+    descripcion: "Fondital T1 - E01 Quemador no enciende (comprobar gas y RESET)"
+    si: [codigo_E01]
+    entonces: accion_comprobar_gas_y_pulsar_reset
+
+  - id: T1_2
+    descripcion: "Fondital T1 - E01 Quemador no enciende tras 3 intentos"
+    si: [codigo_E01, error_repetido]
+    entonces: accion_llamar_asistencia_tecnica
+
+  - id: T2
+    descripcion: "Fondital T2 - E02 Sobretemperatura del agua de ida"
+    si: [codigo_E02]
+    entonces: accion_llamar_servicio_tecnico
+
+  - id: T3
+    descripcion: "Fondital T3 - E03 Termostato de humos / falta de tiro"
+    si: [codigo_E03]
+    entonces: accion_llamar_asistencia_tecnica
+
+  - id: T4_1
+    descripcion: "Fondital T4 - E04 Presión insuficiente (llenar en frío)"
+    si: [codigo_E04]
+    entonces: accion_llenar_grifo_1_0_a_1_3_bar_en_frio
+
+  - id: T4_2
+    descripcion: "Fondital T4 - E04 Presión insuficiente repetida"
+    si: [codigo_E04, error_repetido]
+    entonces: accion_llamar_asistencia_tecnica
+
+  - id: T5
+    descripcion: "Fondital T5 - E05 Fallo de la sonda de ida"
+    si: [codigo_E05]
+    entonces: accion_llamar_personal_cualificado
+
+  - id: T6
+    descripcion: "Fondital T6 - E06 Fallo de la sonda sanitaria (solo funciona calefacción)"
+    si: [codigo_E06]
+    entonces: accion_llamar_personal_cualificado
+
+  - id: T7
+    descripcion: "Fondital T7 - E13 Fallo del ventilador"
+    si: [codigo_E13]
+    entonces: accion_llamar_personal_cualificado
+
+  - id: T8
+    descripcion: "Fondital T8 - E15 Fallo de la sonda de retorno"
+    si: [codigo_E15]
+    entonces: accion_llamar_personal_cualificado
+
+  - id: T9
+    descripcion: "Fondital T9 - E23 Avería de la sonda exterior"
+    si: [codigo_E23]
+    entonces: accion_llamar_asistencia_tecnica
+
+  - id: T10
+    descripcion: "Fondital T10 - E25 Sondas por debajo de 1,5 °C con caldera apagada"
+    si: [codigo_E25]
+    entonces: accion_llamar_personal_cualificado_y_comprobar_congelacion
+
+  - id: T11
+    descripcion: "Fondital T11 - E31 Sin conexión con mando remoto"
+    si: [codigo_E31]
+    entonces: accion_llamar_asistencia_sigue_con_panel
+
+  - id: T12
+    descripcion: "Fondital T12 - E77 Tensión de alimentación incorrecta"
+    si: [codigo_E77]
+    entonces: accion_revisar_instalacion_electrica
+
+  - id: T13
+    descripcion: "Fondital T13 - E85 Ida o retorno por encima de 105 °C"
+    si: [codigo_E85]
+    entonces: accion_llamar_personal_cualificado
+
+  - id: T14
+    descripcion: "Fondital T14 - E99 Máximo de desbloqueos remotos alcanzado"
+    si: [codigo_E99]
+    entonces: accion_desconectar_y_reconectar_alimentacion
+
+  - id: T15
+    descripcion: "Fondital T15 - E160 Máximo de intentos de encendido superado"
+    si: [codigo_E160]
+    entonces: accion_seguir_indicado_para_E01
+
+  - id: T16
+    descripcion: "Fondital T16 - E186 Salida de humos obstruida"
+    si: [codigo_E186]
+    entonces: accion_llamar_personal_cualificado
+
+  - id: T17
+    descripcion: "Fondital T17 - Fallos de placa o válvula de gas (E22, E26, E60-E62, E91-E93)"
+    si: [codigo_placa_o_valvula_gas]
+    entonces: accion_exclusiva_servicio_tecnico
+
+  # Recomendaciones IDAE (I1 - I6)
+  - id: I1
+    descripcion: "IDAE I1 - Vivienda ocupada de día"
+    si: [vivienda_ocupada_dia]
+    entonces: recomendacion_temperatura_19_a_21_grados
+
+  - id: I2
+    descripcion: "IDAE I2 - Dormitorios de noche"
+    si: [dormitorios_noche]
+    entonces: recomendacion_temperatura_15_a_17_grados_o_apagar
+
+  - id: I3
+    descripcion: "IDAE I3 - Ausencia de unas horas"
+    si: [ausencia_varias_horas]
+    entonces: recomendacion_bajar_termostato_a_15_grados
+
+  - id: I4
+    descripcion: "IDAE I4 - Inicio de temporada de calefacción"
+    si: [inicio_temporada]
+    entonces: recomendacion_purgar_radiadores
+
+  - id: I5
+    descripcion: "IDAE I5 - Vivienda vacía muchas horas al día"
+    si: [vivienda_vacia_muchas_horas]
+    entonces: recomendacion_termostato_programable
+
+  - id: I6
+    descripcion: "IDAE I6 - Válvula de radiador en mal estado"
+    si: [valvula_radiador_falla_o_pierde]
+    entonces: recomendacion_cambiar_por_valvula_termostatica

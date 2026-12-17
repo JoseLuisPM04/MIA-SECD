@@ -181,6 +181,8 @@ def validar(args):
         for adv in resultado["advertencias"]:
             print(f" • {adv}")
         print()
+    else:
+        print("No se encontraron advertencias")
 
     if resultado.get("errores"):
         print("ERRORES CRÍTICOS DETECTADOS:")
@@ -188,6 +190,8 @@ def validar(args):
             print(f" • {err}")
         print("\nLa base de conocimiento NO es válida.")
         return 1
+    else:
+        print("No se encontraron errores")
 
     print("¡La base de conocimiento es completamente VÁLIDA!")
     return 0
@@ -213,9 +217,9 @@ def simular(args):
 
     if not getattr(args, "no_plots", False):
         print("Generando representaciones visuales...")
-        graficar_membresias()
-        graficar_superficie_3d()
-        graficar_simulacion(resultados)
+        graficar_membresias("membresias.png")
+        graficar_superficie_3d("superficie_3d.png")
+        graficar_simulacion(resultados, "simulacion.png")
 
     return 0
 

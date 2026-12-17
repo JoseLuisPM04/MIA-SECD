@@ -9,6 +9,11 @@ import yaml
 from asistente.explicacion import como, por_que
 from asistente.motor import ESTRATEGIAS, Motor
 
+from asistente.validador import validar_base
+from asistente.simulacion import simular_sistema
+from asistente.graficas import  graficar_membresias, graficar_simulacion, graficar_superficie_3d
+
+
 RAIZ = Path(__file__).parent
 REGLAS = RAIZ / "conocimiento" / "reglas.yaml"
 CASOS = RAIZ / "conocimiento" / "casos.yaml"
@@ -159,6 +164,61 @@ def probar(args):
         print(f"Fallan: {', '.join(fallidos)}")
     return 1 if fallidos else 0
 
+# VALIDACIÓN
+
+def validar(args):
+    """Ejecuta la validación estática de la base de conocimiento."""
+    ruta = args.archivo or REGLAS
+    print(f"🔍 Validando la base de conocimiento: {ruta}...\n")
+    try:
+        resultado = validar_base(ruta)
+    except Exception as e:
+        print(f"Error al cargar o procesar la base de conocimiento: {e}")
+        return 1
+
+    if resultado.get("advertencias"):
+        print("ADVERTENCIAS:")
+        for adv in resultado["advertencias"]:
+            print(f" • {adv}")
+        print()
+
+    if resultado.get("errores"):
+        print("ERRORES CRÍTICOS DETECTADOS:")
+        for err in resultado["errores"]:
+            print(f" • {err}")
+        print("\nLa base de conocimiento NO es válida.")
+        return 1
+
+    print("¡La base de conocimiento es completamente VÁLIDA!")
+    return 0
+
+# SIMULACIÓN
+
+def simular(args):
+    """Ejecuta la simulación del control difuso Mamdani vs On/Off."""
+    print("Ejecutando simulación térmica 24H (Control Difuso vs On/Off)...\n")
+    resultados = simular_sistema()
+    metricas = resultados["metricas"]
+
+    print("==================================================")
+    print("INFORME DE RENDIMIENTO Y MÉTRICAS TÉRMICAS")
+    print("==================================================")
+    print("• Control Difuso (Mamdani):")
+    print(f" - Error MAE Confort : {metricas['difuso']['error_mae']} °C")
+    print(f" - Esfuerzo Control  : {metricas['difuso']['esfuerzo_control']} unidades")
+    print("• Control On/Off (Histéresis):")
+    print(f" - Error MAE Confort : {metricas['onoff']['error_mae']} °C")
+    print(f" - Esfuerzo Control  : {metricas['onoff']['esfuerzo_control']} unidades")
+    print("==================================================\n")
+
+    if not getattr(args, "no_plots", False):
+        print("Generando representaciones visuales...")
+        graficar_membresias()
+        graficar_superficie_3d()
+        graficar_simulacion(resultados)
+
+    return 0
+
 
 # MAIN
 def main():
@@ -174,6 +234,29 @@ def main():
     p = ordenes.add_parser("probar", help="pasa todos los casos de casos.yaml")
     p.add_argument("--estrategia", choices=ESTRATEGIAS, default="prioridad", help="resolución de conflictos")
     p.set_defaults(funcion=probar)
+
+    p = ordenes.add_parser(
+    "validar",
+    help="valida la integridad lógica de la base de conocimiento YAML",
+    )
+    p.add_argument(
+        "--archivo",
+        type=Path,
+        default=REGLAS,
+        help="ruta al archivo YAML de reglas",
+    )
+    p.set_defaults(funcion=validar)
+
+    p = ordenes.add_parser(
+        "simular",
+        help="ejecuta la simulación térmica 24H (Difuso vs On/Off)",
+    )
+    p.add_argument(
+        "--no-plots",
+        action="store_true",
+        help="desactiva la generación visual de gráficas",
+    )
+    p.set_defaults(funcion=simular)
 
     args = parser.parse_args()
     try:
